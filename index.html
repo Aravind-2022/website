@@ -18,10 +18,12 @@ a{color:inherit;text-decoration:none}
 header{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
 header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
 .logo{font-weight:800;font-size:18px}.logo span{color:var(--accent)}
-nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+nav{display:flex;gap:6px;align-items:center;margin-left:auto;margin-right:12px}
+.actions{display:flex;gap:8px;align-items:center}
 nav a{padding:6px 12px;border-radius:999px;font-size:14px;font-weight:500;color:var(--muted)}
 nav a:hover{color:var(--text);background:var(--surface)}
-#theme{border:1px solid var(--border);background:var(--surface);color:var(--text);width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:16px}
+#theme,#menu{border:1px solid var(--border);background:var(--surface);color:var(--text);width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:17px;line-height:1}
+#menu{display:none;place-items:center}
 section{padding:72px 0}
 h2{font-size:28px;font-weight:700;margin-bottom:28px}h2::after{content:"";display:block;width:48px;height:4px;border-radius:4px;margin-top:8px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
 .hero{padding:80px 0 48px}
@@ -53,16 +55,22 @@ ul.list{padding-left:18px;color:var(--muted);display:grid;gap:6px;margin-top:10p
 footer{border-top:1px solid var(--border);padding:28px 0;text-align:center;color:var(--muted);font-size:14px}
 .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s}.reveal.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
-@media(max-width:760px){.hero .wrap{grid-template-columns:1fr;text-align:center}.hero .cta{justify-content:center}.lead{margin:auto}.photo{order:-1}.stats{grid-template-columns:1fr}nav a:not(#theme){padding:6px 8px;font-size:13px}}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr;text-align:center}.hero .cta{justify-content:center}.lead{margin:auto}.photo{order:-1}.stats{grid-template-columns:1fr}#menu{display:grid}
+nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:4px;margin:0;padding:10px 4% 16px;background:var(--bg);border-bottom:1px solid var(--border);box-shadow:var(--shadow)}
+nav.open{display:flex}
+nav a{padding:12px 14px;font-size:16px;border-radius:12px}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
   <a class="logo" href="#">Aravind<span>.</span></a>
-  <nav>
+  <nav id="nav">
     <a href="#about">About</a><a href="#skills">Skills</a><a href="#experience">Experience</a><a href="#projects">Projects</a><a href="#contact">Contact</a>
-    <button id="theme" aria-label="Toggle theme">🌓</button>
   </nav>
+  <div class="actions">
+    <button id="theme" aria-label="Toggle theme">🌓</button>
+    <button id="menu" aria-label="Open menu" aria-expanded="false" aria-controls="nav">☰</button>
+  </div>
 </div></header>
 
 <main>
@@ -168,6 +176,20 @@ document.getElementById("theme").onclick = () => {
   root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
   try { localStorage.setItem("theme", root.dataset.theme); } catch {}
 };
+
+// Mobile hamburger menu
+const nav = document.getElementById("nav"), menu = document.getElementById("menu");
+function setMenu(open) {
+  nav.classList.toggle("open", open);
+  menu.textContent = open ? "✕" : "☰";
+  menu.setAttribute("aria-expanded", open);
+  menu.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+}
+menu.onclick = () => setMenu(!nav.classList.contains("open"));
+nav.addEventListener("click", (e) => e.target.closest("a") && setMenu(false));
+document.addEventListener("click", (e) => !e.target.closest("header") && setMenu(false));
+document.addEventListener("keydown", (e) => e.key === "Escape" && setMenu(false));
+matchMedia("(min-width: 761px)").addEventListener("change", () => setMenu(false));
 
 // Scroll reveal
 const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && (e.target.classList.add("in"), io.unobserve(e.target))), { threshold: .12 });
